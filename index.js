@@ -86,6 +86,7 @@ if (require.main === module) {
         for (const file of files) {
           const filePath = path.join(dir, file);
           const stats = await fs.stat(filePath);
+          if (!stats.isFile()) continue;
           if (now - stats.mtime.getTime() > FILE_AGE_LIMIT) {
             await fs.unlink(filePath);
             console.log(`Deleted old file: ${filePath}`);
@@ -96,10 +97,21 @@ if (require.main === module) {
       }
     };
 
-    setInterval(async () => {
+    const cleanupTimer = setInterval(async () => {
       await cleanupOldFiles('uploads');
       await cleanupOldFiles('processed');
     }, CLEANUP_INTERVAL);
+    if (cleanupTimer.unref) cleanupTimer.unref();
+
+    // Keep-alive self-ping every 10 minutes when running on Render
+    const externalUrl = process.env.RENDER_EXTERNAL_URL;
+    if (externalUrl) {
+      const keepAliveTimer = setInterval(() => {
+        fetch(`${externalUrl.replace(/\/+$/, '')}/health`).catch(() => {});
+      }, 10 * 60 * 1000);
+      if (keepAliveTimer.unref) keepAliveTimer.unref();
+      console.log(`Render keep-alive ping scheduled for ${externalUrl}/health`);
+    }
 
     console.log('File cleanup scheduler started.');
   });
