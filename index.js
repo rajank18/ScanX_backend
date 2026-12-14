@@ -51,6 +51,8 @@ const shareRoutes = require('./routes/share');
 app.use('/share', shareRoutes);
 const metadataRoutes = require('./routes/metadata');
 app.use('/metadata', metadataRoutes);
+const pdfSecurityRoutes = require('./routes/pdfSecurity');
+app.use('/pdf-security', pdfSecurityRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).send("OK");

@@ -13,6 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "convertapi-js": "^1.0.8",
     "cors": "^2.8.5",
     "docx": "^9.5.1",
